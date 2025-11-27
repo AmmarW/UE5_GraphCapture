@@ -177,7 +177,7 @@ void FUE5_GraphCaptureModule::DoingUE5_GraphCapture()
 				int32 Year, Month, DayOfWeek, Day, Hour, Min, Sec, MSec;
 				FPlatformTime::SystemTime(Year, Month, DayOfWeek, Day, Hour, Min, Sec, MSec);
 
-				FString TimeAndIndex = FString::Printf(TEXT("_%04dY-%02dM-%02dD-%02dh-%02dm-%02ds-%03d_%02d"), Year, Month, Day, Hour, Min, Sec, IndexOfWidget);
+				FString TimeAndIndex = FString::Printf(TEXT("_%04dY-%02dM-%02dD-%02dh-%02dm-%02ds-%03d_%02d"), Year, Month, Day, Hour, Min, Sec, IndexOfWidget, MSec);
 				FString ImageSavePath = GetDefault<UEngine>()->GameScreenshotSaveDirectory.Path / TEXT("UE5_GraphCapture/UE5_GraphCapture") + TimeAndIndex;
 
 				FString OutFilename = ImageSavePath + TEXT(".png");
@@ -264,25 +264,25 @@ void FUE5_GraphCaptureModule::TakeScreenshot(TSharedPtr<SWidget> Widget, FWidget
 	FGraphPanelSelectionSet  GraphPanelSelectionSet = GraphEditor->GetSelectedNodes();
 
 	GraphEditor->GetBoundsForSelectedNodes(BoundsForSelectedNodes, 0.0f);
-	FVector2D ViewLocation;
-	FVector2D NewVewloction;
+	FVector2f ViewLocation;
+	FVector2f NewViewLocation;
 	float ZoomAmount;
 	GraphEditor->GetViewLocation(ViewLocation, ZoomAmount);
 	FGeometry CachedGeometry = GraphEditor->GetCachedGeometry();
 	FVector2D SizeOfWidget = CachedGeometry.GetLocalSize();
 
-	FVector2D TopLeftPadding = BoundsForSelectedNodes.GetTopLeft() - ViewLocation;
+	FVector2f TopLeftPadding = BoundsForSelectedNodes.GetTopLeft() - ViewLocation;
 
-	FVector2D DefaultPaddingOfBoundsForSelectedNodes = FVector2D(100.0f, 100.0f);
+	FVector2f DefaultPaddingOfBoundsForSelectedNodes = FVector2f(100.0f, 100.0f);
 
-	FVector2D PaddingOfWindowSize;
+	FVector2f PaddingOfWindowSize;
 	PaddingOfWindowSize.X = TopLeftPadding.X > 0 ? TopLeftPadding.X * 2 : DefaultPaddingOfBoundsForSelectedNodes.X * 2;
 	PaddingOfWindowSize.Y = TopLeftPadding.Y > 0 ? TopLeftPadding.Y * 2 : DefaultPaddingOfBoundsForSelectedNodes.Y * 2;
 
-	NewVewloction.X = TopLeftPadding.X > 0 ? ViewLocation.X : BoundsForSelectedNodes.Left -100;
-	NewVewloction.Y = TopLeftPadding.Y > 0 ? ViewLocation.Y : BoundsForSelectedNodes.Top - 100;
+	NewViewLocation.X = TopLeftPadding.X > 0 ? ViewLocation.X : BoundsForSelectedNodes.Left -100;
+	NewViewLocation.Y = TopLeftPadding.Y > 0 ? ViewLocation.Y : BoundsForSelectedNodes.Top - 100;
 
-	GraphEditor->SetViewLocation(NewVewloction, ZoomAmount);
+	GraphEditor->SetViewLocation(NewViewLocation, ZoomAmount);
 
 	float DPIScale = FPlatformApplicationMisc::GetDPIScaleFactorAtPoint(0.0f, 0.0f);
 
