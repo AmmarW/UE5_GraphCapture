@@ -30,8 +30,8 @@ void FUE5_GraphCaptureJsonExporter::ExportGraph(
     // -- meta --
     if (Opts.bIncludeMeta)
     {
-        Root->SetStringField("graphType",  Graph->GetClass()->GetName());
-        Root->SetStringField("schemaName", Graph->GetSchema()->GetClass()->GetName());
+        Root->SetStringField(TEXT("graphType"),  Graph->GetClass()->GetName());
+        Root->SetStringField(TEXT("schemaName"), Graph->GetSchema()->GetClass()->GetName());
     }
 
     for (UEdGraphNode* Node : Graph->Nodes)
@@ -40,12 +40,12 @@ void FUE5_GraphCaptureJsonExporter::ExportGraph(
 
         // Node entry
         TSharedRef<FJsonObject> NodeObj = MakeShared<FJsonObject>();
-        NodeObj->SetStringField("id", Node->GetName());
-        NodeObj->SetStringField("type", Node->GetClass()->GetName());
+        NodeObj->SetStringField(TEXT("id"), Node->GetName());
+        NodeObj->SetStringField(TEXT("type"), Node->GetClass()->GetName());
         if (Opts.bIncludePosition)
         {
-            NodeObj->SetNumberField("posX", Node->NodePosX);
-            NodeObj->SetNumberField("posY", Node->NodePosY);
+            NodeObj->SetNumberField(TEXT("posX"), Node->NodePosX);
+            NodeObj->SetNumberField(TEXT("posY"), Node->NodePosY);
         }
 
         // Gather pin names by direction:
@@ -59,8 +59,8 @@ void FUE5_GraphCaptureJsonExporter::ExportGraph(
                 else if (Pin->Direction == EGPD_Output) Outs.Add(Pin->PinName.ToString());
             }
             // write them
-            NodeObj->SetArrayField("inputs",  MakeJsonStringArray(Ins));
-            NodeObj->SetArrayField("outputs", MakeJsonStringArray(Outs));
+            NodeObj->SetArrayField(TEXT("inputs"),  MakeJsonStringArray(Ins));
+            NodeObj->SetArrayField(TEXT("outputs"), MakeJsonStringArray(Outs));
         }
 
 
@@ -74,7 +74,7 @@ void FUE5_GraphCaptureJsonExporter::ExportGraph(
                 {
                     // Read the FString value
                     const FString HlslCode = StrProp->GetPropertyValue_InContainer(Node);
-                    NodeObj->SetStringField("customHlsl", HlslCode);
+                    NodeObj->SetStringField(TEXT("customHlsl"), HlslCode);
                 }
             }
         }
@@ -89,10 +89,10 @@ void FUE5_GraphCaptureJsonExporter::ExportGraph(
             {
                 if (!Linked) continue;
                 TSharedRef<FJsonObject> LinkObj = MakeShared<FJsonObject>();
-                LinkObj->SetStringField("fromNode", Node->GetName());
-                LinkObj->SetStringField("fromPin", Pin->PinName.ToString());
-                LinkObj->SetStringField("toNode", Linked->GetOwningNode()->GetName());
-                LinkObj->SetStringField("toPin", Linked->PinName.ToString());
+                LinkObj->SetStringField(TEXT("fromNode"), Node->GetName());
+                LinkObj->SetStringField(TEXT("fromPin"), Pin->PinName.ToString());
+                LinkObj->SetStringField(TEXT("toNode"), Linked->GetOwningNode()->GetName());
+                LinkObj->SetStringField(TEXT("toPin"), Linked->PinName.ToString());
                 LinksArray.Add(MakeShared<FJsonValueObject>(LinkObj));
             }
         }
@@ -131,16 +131,16 @@ void FUE5_GraphCaptureJsonExporter::ExportGraph(
         
     }
     // Add metadata
-    Root->SetStringField("graphType", Graph->GetClass()->GetName());               // e.g. "NiagaraGraph" or "EdGraph"
-    Root->SetStringField("schemaName", Graph->GetSchema()->GetClass()->GetName()); // e.g. "EdGraphSchema_Niagara" or "EdGraphSchema_K2"
+    Root->SetStringField(TEXT("graphType"), Graph->GetClass()->GetName());               // e.g. "NiagaraGraph" or "EdGraph"
+    Root->SetStringField(TEXT("schemaName"), Graph->GetSchema()->GetClass()->GetName()); // e.g. "EdGraphSchema_Niagara" or "EdGraphSchema_K2"
 
-    Root->SetArrayField("nodes", NodesArray);
-    Root->SetArrayField("links", LinksArray);
+    Root->SetArrayField(TEXT("nodes"), NodesArray);
+    Root->SetArrayField(TEXT("links"), LinksArray);
 
     // comment‐box regions
     if (Opts.bIncludeRegions)
     {
-        Root->SetArrayField("regions", GatherRegions(Graph));
+        Root->SetArrayField(TEXT("regions"), GatherRegions(Graph));
     }
     
 
@@ -196,8 +196,8 @@ static TArray<TSharedPtr<FJsonValue>> GatherRegions(UEdGraph* Graph)
                 }
             }
             auto R = MakeShared<FJsonObject>();
-            R->SetStringField("name", C->NodeComment);
-           R->SetArrayField("nodeIds", MakeJsonStringArray(IDs));
+            R->SetStringField(TEXT("name"), C->NodeComment);
+            R->SetArrayField(TEXT("nodeIds"), MakeJsonStringArray(IDs));
             RegionsArray.Add(MakeShared<FJsonValueObject>(R));
         }
     }
